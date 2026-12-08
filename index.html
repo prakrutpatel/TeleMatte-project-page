@@ -66,7 +66,22 @@
     .tm-carousel img { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
     .tm-carousel .carousel-caption { margin-bottom: 0.5rem; }
     .tm-carousel .slide-label { font-weight: 600; color: #363636; }
-    .slider-navigation-previous, .slider-navigation-next { box-shadow: 0 1px 4px rgba(0,0,0,.35);}
+    /* Prev/next arrows sit in side gutters, outside the slides. static/js/index.js moves them from
+       .slider (which clips the slides) up into .tm-carousel and sets their `top` to the vertical
+       centre of the current slide's video/image; 50% is the fallback. */
+    .tm-carousel { --nav-size: 42px; --nav-gutter: 56px; position: relative; padding: 0 var(--nav-gutter); }
+    .tm-carousel .slider { overflow: hidden; }
+    .tm-carousel .slider-navigation-previous,
+    .tm-carousel .slider-navigation-next {
+      width: var(--nav-size); height: var(--nav-size);
+      margin-top: calc(var(--nav-size) / -2);
+      box-shadow: 0 1px 4px rgba(0,0,0,.35);
+    }
+    .tm-carousel .slider-navigation-previous { left: calc((var(--nav-gutter) - var(--nav-size)) / 2); }
+    .tm-carousel .slider-navigation-next { right: calc((var(--nav-gutter) - var(--nav-size)) / 2); }
+    @media screen and (max-width: 768px) {
+      .tm-carousel { --nav-size: 30px; --nav-gutter: 36px; }
+    }
 
     /* Placeholder slots: show a labelled box until the image file exists */
     .media-slot { margin: 0; position: relative; }

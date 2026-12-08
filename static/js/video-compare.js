@@ -33,7 +33,7 @@
     this.sliderCanvas = el.querySelector('.vc-slider');
     this.splitPane = el.querySelector('.vc-split');
     this.handle = el.querySelector('.vc-handle');
-    this.carousel = el.closest('.tm-carousel, .slider, .carousel');  // the clipping box of the slides
+    this.carousel = el.closest('.slider-container, .tm-carousel, .carousel');  // the clipping box of the slides
     this.ready = false;     // video has a decoded frame
     this.loaded = false;    // video src assigned
     this.visible = false;
