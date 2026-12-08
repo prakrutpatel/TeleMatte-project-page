@@ -37,6 +37,7 @@
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script src="static/js/bulma-carousel.min.js"></script>
   <script src="static/js/index.js"></script>
+  <script src="static/js/video-compare.js"></script>
 
   <style>
     p { font-size: 18px; }
@@ -108,6 +109,37 @@
     .results-table .main-bench { background: #f2f7ff; }
 
     pre.bibtex { white-space: pre-wrap; word-break: break-word; }
+    /* Input + before/after slider (static/js/video-compare.js) */
+    .vc { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .vc-pane { position: relative; border-radius: 6px; overflow: hidden; background: #000; line-height: 0; }
+    .tm-carousel .vc-pane canvas { width: 100%; height: auto; display: block; }
+    .vc-split { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+    .vc-split:focus-visible { box-shadow: 0 0 0 3px #123d6e; }
+    .vc-handle { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff;
+                 margin-left: -1px; box-shadow: 0 0 4px rgba(0,0,0,.5); pointer-events: none; }
+    .vc-knob { position: absolute; top: 50%; left: -1px; width: 30px; height: 30px; transform: translate(-50%, -50%);
+               border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+    .vc-knob::before, .vc-knob::after { content: ""; position: absolute; top: 50%; border: 5px solid transparent;
+               transform: translateY(-50%); }
+    .vc-knob::before { left: 3px; border-right-color: #123d6e; }
+    .vc-knob::after { right: 3px; border-left-color: #123d6e; }
+    .vc-tag { position: absolute; bottom: 0.4rem; left: 0.4rem; padding: 0.1rem 0.45rem; border-radius: 4px;
+              background: rgba(0,0,0,.55); color: #fff; font-size: 0.75rem; line-height: 1.4; letter-spacing: 0.03em;
+              pointer-events: none; }
+    .vc-tag-right { left: auto; right: 0.4rem; background: rgba(18,61,110,.85); }
+    .vc-methods { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .vc-btn { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 999px; cursor: pointer;
+              border: 1px solid #dbdbdb; background: #fff; color: #363636; }
+    .vc-btn.vc-rvm { border-color: #b7cbe3; }
+    .vc-btn.vc-birefnet { border-color: #c4b4ef; }
+    .vc-btn.vc-vmm { border-color: #f0c49b; }
+    .vc-btn.is-active.vc-rvm { background: #dce8f5; }
+    .vc-btn.is-active.vc-birefnet { background: #ddd3fb; }
+    .vc-btn.is-active.vc-vmm { background: #fde0c5; }
+    .vc-btn.is-active { font-weight: 700; color: #123d6e; border-color: #123d6e; }
+    @media screen and (max-width: 768px) {
+      .vc { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -533,64 +565,104 @@
   </div>
 </section>  -->
 
-<!-- Video comparisons: Videos S7-S10 (placeholders) -->
+<!-- Video comparisons: input on the left, pretrained vs + TeleMatte slider on the right.
+     Videos: static/videos/comparison_slider/<name>.mp4, a 4x4 grid of panes (layout in static/js/video-compare.js). -->
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered section-title">Video Comparisons</h2>
     <div class="content section-lead">
       <p>
-        The first column shows the input, the reference matte, and MediaPipe; each method column shows the model before (top)
-        and after (bottom) finetuning on TeleMatte. MS-VCD clips play at a reduced frame rate and are shown twice.
+        Each example shows the input video on the left and, on the right, the selected method before (Pretrained) and after
+        (+&nbsp;TeleMatte) finetuning, composited on green. Drag the slider to compare, pick a method with the buttons,
+        and use the arrows to move between clips. MS-VCD clips play at a reduced frame rate.
       </p>
     </div>
-
-    <!-- Placeholder videos: Supplementary Videos S7-S10 -->
+    <div class="vc-methods" data-target="comparison-carousel" role="group" aria-label="Method">
+      <button type="button" class="vc-btn vc-rvm is-active" data-method="0" aria-pressed="true">RVM MobileNet</button>
+      <button type="button" class="vc-btn vc-rvm" data-method="1" aria-pressed="false">RVM ResNet</button>
+      <button type="button" class="vc-btn vc-birefnet" data-method="2" aria-pressed="false">BiRefNet</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="3" aria-pressed="false">VideoMaMa + GFM</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="4" aria-pressed="false">VideoMaMa + SAM2-UNet</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="5" aria-pressed="false">VideoMaMa + SAM3-UNet</button>
+    </div>
     <div class="carousel tm-carousel" id="comparison-carousel">
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_msvcd_1_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_msvcd_1.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/msvcd_1.mp4" data-poster="static/videos/comparison_slider/msvcd_1_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_msvcd_2_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_msvcd_2.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/msvcd_2.mp4" data-poster="static/videos/comparison_slider/msvcd_2_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_msvcd_3_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_msvcd_3.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/msvcd_3.mp4" data-poster="static/videos/comparison_slider/msvcd_3_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_msvcd_4_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_msvcd_4.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/msvcd_4.mp4" data-poster="static/videos/comparison_slider/msvcd_4_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_gs_1_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_gs_1.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/gs_1.mp4" data-poster="static/videos/comparison_slider/gs_1_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_gs_2_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_gs_2.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/gs_2.mp4" data-poster="static/videos/comparison_slider/gs_2_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_gs_3_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_gs_3.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/gs_3.mp4" data-poster="static/videos/comparison_slider/gs_3_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
-        <video poster="static/videos/comparison_videos/cmp_gs_4_poster.jpg" autoplay muted loop playsinline preload="metadata">
-          <source src="static/videos/comparison_videos/cmp_gs_4.mp4" type="video/mp4">
-        </video>
+        <div class="vc" data-video="static/videos/comparison_slider/gs_4.mp4" data-poster="static/videos/comparison_slider/gs_4_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
+    </div>
   </div>
 </section>
 
-<!-- Real-world footage (supplementary Figure S8, placeholder).
-     Use the composed figure only: row (c) is face-blurred and must not be cropped or enlarged. -->
+<!-- Real-world footage: same layout as the video comparisons; videos in static/videos/real_slider/. -->
 <section class="section has-background-light">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered section-title">Real-World Footage</h2>
@@ -598,22 +670,73 @@
       <p>
         On footage recorded without a green screen, with unseen objects, people in the background and varied lighting,
         finetuning on TeleMatte brings the same improvements as on the two benchmarks: bystanders and background are excluded,
-        held objects are kept, and the body is recovered under unusual lighting.
+        held objects are kept, and the body is recovered under unusual lighting. This footage has no reference matte.
       </p>
     </div>
-    <figure class="paper-figure">
-      <div class="media-slot">
-        <img src="static/images/real_world.png"
-             alt="Five real-world video-call frames, each shown with MediaPipe and six matting methods before and after finetuning on TeleMatte. Red boxes mark errors of pretrained methods that finetuning removes; yellow boxes mark errors that occur after finetuning."
-             onerror="this.parentElement.classList.add('is-missing')">
-        <div class="slot-label">Placeholder: supplementary Figure S8 (composed figure)<br><code>static/images/real_world.png</code></div>
+    <div class="vc-methods" data-target="real-carousel" role="group" aria-label="Method">
+      <button type="button" class="vc-btn vc-rvm is-active" data-method="0" aria-pressed="true">RVM MobileNet</button>
+      <button type="button" class="vc-btn vc-rvm" data-method="1" aria-pressed="false">RVM ResNet</button>
+      <button type="button" class="vc-btn vc-birefnet" data-method="2" aria-pressed="false">BiRefNet</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="3" aria-pressed="false">VideoMaMa + GFM</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="4" aria-pressed="false">VideoMaMa + SAM2-UNet</button>
+      <button type="button" class="vc-btn vc-vmm" data-method="5" aria-pressed="false">VideoMaMa + SAM3-UNet</button>
+    </div>
+    <div class="carousel tm-carousel" id="real-carousel">
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_1.mp4" data-poster="static/videos/real_slider/real_1_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
-      <figcaption>
-        Each example shows the input and MediaPipe, followed by every method before (Pretrained) and after (+TeleMatte) finetuning;
-        this footage has no reference matte. Red boxes mark errors of a pretrained method that finetuning removes, and yellow boxes
-        mark errors that occur after finetuning.
-      </figcaption>
-    </figure>
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_2.mp4" data-poster="static/videos/real_slider/real_2_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="426"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="426"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
+      </div>
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_3.mp4" data-poster="static/videos/real_slider/real_3_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="426"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="426"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
+      </div>
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_4.mp4" data-poster="static/videos/real_slider/real_4_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
+      </div>
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_5.mp4" data-poster="static/videos/real_slider/real_5_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
+      </div>
+      <div class="item">
+        <div class="vc" data-video="static/videos/real_slider/real_6.mp4" data-poster="static/videos/real_slider/real_6_poster.jpg">
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
+            <div class="vc-handle"><span class="vc-knob"></span></div>
+            <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
+        <p class="carousel-caption has-text-centered">Real-world clip</p>
+      </div>
+    </div>
   </div>
 </section>
 
