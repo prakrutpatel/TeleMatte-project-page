@@ -1,323 +1,182 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Meta tags for social media banners, these should be filled in appropriatly as they are your "business card" -->
-  <!-- Replace the content tag with appropriate information -->
-  <meta name="description" content="abstract">
-  <meta property="og:title" content="Prune-Then-Plan: Step-Level Calibration for Stable Frontier Exploration in Embodied Question Answering"/>
-  <meta property="og:description" content="Large vision-language models (VLMs) have improved embodied question answering (EQA) agents by providing strong semantic priors for open-vocabulary reasoning. However, when used directly for step-level exploration, VLMs often exhibit frontier oscillations, unstable back-and-forth movements caused by overconfidence and miscalibration, leading to inefficient navigation and degraded answer quality. We propose Prune-Then-Plan, a simple and effective framework that stabilizes exploration through step-level calibration. Instead of trusting raw VLM scores, our method prunes implausible frontier choices using a Holm-Bonferroni based pruning procedure and then delegates final decisions to a coverage-based planner. This separation converts overconfident predictions into conservative, interpretable actions by relying on human-level judgments to calibrate the step-level behavior of VLMs. Integrated into the 3D-Mem EQA framework, our approach achieves relative improvements of up to 49% and 33% in visually grounded SPL and LLM-Match respectively over baselines. Overall our method achieves better scene coverage under equal exploration budgets on both OpenEQA and EXPRESS-Bench."/>
-  <meta property="og:url" content="page url"/>
-  
-  <!-- Path to banner image, should be in the path listed below. Optimal dimenssions are 1200X630-->
-  <meta property="og:image" content="static/image/your_banner_image.png" />
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-
-
-  <meta name="twitter:title" content="TWITTER BANNER TITLE META TAG">
-  <meta name="twitter:description" content="TWITTER BANNER DESCRIPTION META TAG">
-  <!-- Path to banner image, should be in the path listed below. Optimal dimenssions are 1200X600-->
-  <meta name="twitter:image" content="static/images/your_twitter_banner_image.png">
-  <meta name="twitter:card" content="summary_large_image">
-
-  <!-- Keywords for your paper to be indexed by-->
-  <meta name="keywords" content="Embodied question answering, embodied AI, vision-language models, agent">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <title>TeleMatte: Synthesizing Video Matting Data for Background Replacement in Video Calls</title>
 
-  <title>Prune-Then-Plan</title>
-  <!-- <link rel="icon" type="image/x-icon" href="static/images/faviconm.ico"> -->
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-  rel="stylesheet">
+  <meta name="description" content="TeleMatte is a video matting dataset and generation pipeline for teleconferencing. Finetuning six matting models on TeleMatte fixes cut-off held objects, missing body parts and kept bystanders in background replacement.">
+  <meta name="keywords" content="video matting, background replacement, video conferencing, teleconferencing, synthetic data, dataset, alpha matting">
 
-  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <!-- Social previews. TODO: set og:url once the page has its final address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TeleMatte: Synthesizing Video Matting Data for Background Replacement in Video Calls">
+  <meta property="og:description" content="A video matting dataset and generation pipeline for teleconferencing: generated video calls with per-frame alpha mattes, focused on held objects, gestures, hard lighting and busy backgrounds.">
+  <!-- <meta property="og:url" content="https://YOUR-PAGE-URL/"> -->
+  <!-- TODO: replace with a 1200x630 crop of the teaser -->
+  <meta property="og:image" content="static/images/teaser.png">
 
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TeleMatte: Synthesizing Video Matting Data for Background Replacement in Video Calls">
+  <meta name="twitter:description" content="A video matting dataset and generation pipeline for teleconferencing.">
+  <!-- TODO: replace with a 1200x600 crop of the teaser -->
+  <meta name="twitter:image" content="static/images/teaser.png">
+
+  <!-- TODO: add a TeleMatte favicon -->
+  <!-- <link rel="icon" type="image/x-icon" href="static/images/favicon.ico"> -->
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="static/css/bulma-slider.min.css">
   <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="static/css/index.css">
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script src="static/js/bulma-carousel.min.js"></script>
-  <script src="static/js/bulma-slider.min.js"></script>
   <script src="static/js/index.js"></script>
 
-  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-
   <style>
-		.cite {
-			padding: 0px;
-			background: #ffffff;
-			font-size: 18px;
-		}
+    p { font-size: 18px; }
 
-		.card {
-			border: 1px solid #ccc
-		}
+    .section-title { margin-bottom: 1.5rem !important; }
+    .section-lead { max-width: 52rem; margin: 0 auto 1.5rem; }
 
-		p {
-			font-size: 18px;
-		}
+    figure.paper-figure img { width: 100%; height: auto; display: block; }
+    figure.paper-figure figcaption,
+    .carousel-caption,
+    .table-caption {
+      font-size: 0.95rem;
+      color: #4a4a4a;
+      margin-top: 0.75rem;
+      text-align: left;
+    }
 
-		a {
-			text-decoration: none;
-			color: #2196F3;
-		}
-		
-		.bibtexsection {
-			width: 100%;
-			height: 12em;
-			font-family: "Courier", monospace;
-			white-space: pre;
-			background-color: #f4f4f4;
-			margin-left: auto;
-			margin-right: auto;
-			text-align: left;
-		}
+    /* "Coming soon" buttons: no link, not clickable */
+    .button.is-soon { opacity: 0.55; pointer-events: none; }
 
-		table {
-			text-align: center;
-			margin-left: auto;
-			margin-right: auto;
-			border-collapse: collapse;
-		}
+    /* Carousels: one slide at a time, caption under each slide */
+    .tm-carousel { overflow: hidden; width: 100%; max-width: 100%; }
+    .tm-carousel .slider-pagination { position: static; padding-top: 0.25rem; }
+    .tm-carousel .item { padding: 0 0.25rem; }
+    .tm-carousel video,
+    .tm-carousel img { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
+    .tm-carousel .carousel-caption { margin-bottom: 0.5rem; }
+    .tm-carousel .slide-label { font-weight: 600; color: #363636; }
+    .slider-navigation-previous, .slider-navigation-next { box-shadow: 0 1px 4px rgba(0,0,0,.35);}
 
-		#seq-container {
-			margin-top: 40px;
-			margin-bottom: 40px;
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-		}
-
-		button {
-			padding: 10px;
-			border: none;
-			cursor: pointer;
-			background: #dce8f7;
-			color: #000;
-			font-size: 14px;
-			text-align: center;
-			height: 40px;
-			width: 130px;
-		}
-
-		button.pipeline-btn{
-			width: 120px;
-		}
-
-		button.selected {
-			background: #9bc8ff; /* Lighter background for selected */
-			color: #000;
-			font-weight: bold;
-		}
-
-		#seq-header {
-			margin-bottom: 0px;
-			text-align: center;
-		}
-
-		#container {
-			width: 100%;
-			margin: 0 auto;
-			display: flex;
-			gap: 16px;
-			justify-content: space-between;
-			align-items: flex-start;
-			flex-wrap: nowrap;
-		}
-
-
-		.viewer-row{
-		width:100%;
-		margin:0 auto 20px;
-		display:grid;
-		grid-template-columns:repeat(4, 1fr);   /* four equal columns */
-		gap:5px;                               /* uniform spacing */
-		}
-
-		.viewer-wrapper{
-		display:flex;
-		flex-direction:column;
-		align-items:center;
-		}
-
-		.viewer{
-		width:100%;
-		aspect-ratio:1/1;        /* perfect square */
-		position:relative;
-		background:#eee;
-		border:1px solid #333;
-		overflow:hidden;
-		}
-
-		.viewer canvas{
-		position:absolute;       /* stretch canvas to fill */
-		top:0;left:0;width:100%;height:100%;
-		}
-
-		canvas {
-			display: block;
-			width: 100%;
-			height: 100%;
-		}
-
-		select {
-			font-size: 1rem;
-			padding: 5px;
-		}
-
-		#video-container {
-			width: 95%;             /*  MUST MATCH container  */
-			margin: 10px auto;
-			text-align: center;
-		}
-
-		#sequenceVideo {
-			width: 100%;
-			height: auto;
-		}
-
-		#custom-table {
-			display: table;
-			width: 100%; /* Adjust as needed */
-			border-collapse: collapse;
-			border-spacing: 0;
-		}
-
-		.table-row {
-			display: table-row;
-		}
-
-		.small-image {
-			width: 82%; /* Reduce the width slightly */
-			height: auto; /* Maintain aspect ratio */
-			object-fit: cover; /* Ensure the image fits nicely */
-			margin: 0 auto; /* Center the image horizontally */
-			display: block; /* Ensure proper layout */
-		}
-
-		.viewer-row-img{
-      width:100%;
-      margin:0 auto 20px;
-      display:grid;
-      grid-template-columns:repeat(3, 1fr);   /* six equal columns */
-      gap:10px;                               /* uniform spacing */
-		}
-
-
-		.table-cell {
-			display: table-cell;
-			text-align: center; /* Center text horizontally */
-			vertical-align: middle; /* Center text vertically */
-			border: 1px solid white; /* White border lines */
-			padding: 0px; /* Optional: adjust padding for spacing */
-			background-color: transparent; /* No fill */
-			color: black; /* Adjust text color if needed */
-			width: 33.33%; /* Ensures all cells are of equal width */
-		}
-
-    .image-row {
+    /* Placeholder slots: show a labelled box until the image file exists */
+    .media-slot { margin: 0; position: relative; }
+    .media-slot .slot-label { display: none; }
+    .media-slot.is-missing img { display: none; }
+    .media-slot.is-missing .slot-label {
       display: flex;
-      justify-content: center; /* Centers the images horizontally */
-      gap: 20px; /* Adds space between the images */
-      flex-wrap: wrap; /* Allows images to wrap to the next line on smaller screens */
-      margin: 20px 0; /* Adds vertical spacing */
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      aspect-ratio: 16 / 7;
+      padding: 1rem;
+      border: 2px dashed #b5b5b5;
+      border-radius: 6px;
+      background: #f5f5f5;
+      color: #7a7a7a;
+      font-size: 0.95rem;
+    }
+    .media-slot .slot-label code { background: transparent; color: inherit; word-break: break-all; }
+
+    @media screen and (max-width: 768px) {
+      .content.has-text-justified { text-align: left !important; }
     }
 
-    .image-row img {
-      max-width: 100%;
-      height: auto;
-      width: 45%; /* Adjusts the width of the images */
-      border: 1px solid #ccc; /* Optional: Adds a border around images */
-      border-radius: 4px; /* Optional: Rounds the corners of the images */
+    /* Results table: scrolls inside its own box on narrow screens */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .results-table { font-size: 0.9rem; white-space: nowrap; margin: 0 auto; }
+    .results-table th, .results-table td { text-align: center; vertical-align: middle; }
+    .results-table td.method, .results-table th.method { text-align: left; }
+    .results-table .group-row td {
+      text-align: left;
+      font-style: italic;
+      background: #fafafa;
+      color: #4a4a4a;
     }
-	</style>
+    .results-table .ft-row td { border-bottom-width: 2px; }
+    .results-table .delta { font-size: 0.75rem; margin-left: 0.2rem; }
+    .results-table .delta.better { color: #1f8a3b; }
+    .results-table .delta.worse { color: #c0392b; }
+    .results-table .main-bench { background: #f2f7ff; }
+
+    pre.bibtex { white-space: pre-wrap; word-break: break-word; }
+  </style>
 </head>
 <body>
 
-<!-- Paper Title and Authors -->
+<!-- Title, authors, links -->
 <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">TeleMatte: Synthesizing Video Matting Data for Background Replacement in Video Calls</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://github.com/prakrutpatel" target="_blank">Prakrut Patel</a><sup>1&dagger;</sup>,</span>
+            <span class="author-block">Ryan Krasinski<sup>1</sup>,</span>
+            <span class="author-block">Haoze Li<sup>1</sup>,</span>
+            <span class="author-block">Katie Sugg<sup>1*</sup>,</span>
+            <span class="author-block">Shikha Vyas<sup>1*</sup>,</span>
+            <span class="author-block">Shreya Ravi<sup>1*</sup>,</span>
+            <br>
+            <span class="author-block">Mengnan Wang<sup>2</sup>,</span>
+            <span class="author-block">Miao Song<sup>2</sup>,</span>
+            <span class="author-block"><a href="https://www.cs.unc.edu/~ronisen/" target="_blank">Roni Sengupta</a><sup>1&dagger;</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>University of North Carolina at Chapel Hill</span>&nbsp;&nbsp;
+            <span class="author-block"><sup>2</sup>Lenovo Group Limited</span>
+            <span class="eql-cntrb"><small><br><sup>*</sup>Equal contribution &nbsp; <sup>&dagger;</sup>Corresponding authors</small></span>
+          </div>
+
           <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">Prune-Then-Plan: Step-Level Calibration for Stable Frontier Exploration in Embodied Question Answering</h1>
-            <div class="is-size-5 publication-authors">
-              <!-- Paper authors -->
-                  <span class="author-block">
-                    <a href="https://noahfrahm.github.io/" target="_blank">Noah Frahm</a>,</span>
-
-                  <!-- <span class="author-block">
-                    <a href="" target="_blank">author2</a><sup>*</sup>,
-                  </span> -->
-
-                  <!-- <span class="author-block">
-                    <a href="https://www.cs.unc.edu/~ronisen/" target="_blank">Roni Sengupta</a>
-                  </span> -->
-
-                  </div>
-
-                  <div class="is-size-5 publication-authors">
-                    <span class="author-block">University of North Carolina at Chapel Hill<br></span>
-                    <!-- <span class="eql-cntrb"><small><br><sup>*</sup>Indicates Equal Contribution</small></span> -->
-                  </div>
-
-                  <div class="column has-text-centered">
-                    <div class="publication-links">
-                      
-                      <!-- Arxiv PDF link -->
-                      <span class="link-block">
-                        <a href="https://arxiv.org/pdf/2505.06219" target="_blank"
-                        class="external-link button is-normal is-rounded is-dark">
-                        <span class="icon">
-                          <i class="fas fa-file-pdf"></i>
-                        </span>
-                        <span>Paper</span>
-                      </a>
-                    </span>
-
-                    <!-- Supplementary PDF link -->
-                    <!-- <span class="link-block">
-                      <a href="static/pdfs/supplementary_material.pdf" target="_blank"
-                      class="external-link button is-normal is-rounded is-dark">
-                      <span class="icon">
-                        <i class="fas fa-file-pdf"></i>
-                      </span>
-                      <span>Supplementary</span>
-                    </a>
-                  </span> -->
-
-                  <!-- Github link -->
-                  <!-- <span class="link-block">
-                    <a href="" target="_blank"
-                    class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon">
-                      <i class="fab fa-github"></i>
-                    </span>
-                    <span>Code (coming soon)</span>
-                  </a>
-                </span> -->
-
-                <!-- ArXiv abstract Link -->
-                <span class="link-block">
-                  <a href="https://arxiv.org/abs/2505.06219" target="_blank"
-                  class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                    <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
+            <div class="publication-links">
+              <!-- TODO: switch to https://arxiv.org/pdf/XXXX.XXXXX once the arXiv ID exists -->
+              <span class="link-block">
+                <a href="static/pdfs/TeleMatte.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
                 </a>
               </span>
 
+              <span class="link-block">
+                <a href="static/pdfs/TeleMatte_supplementary.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Supplementary</span>
+                </a>
+              </span>
+
+              <!-- TODO: link https://arxiv.org/abs/XXXX.XXXXX once the arXiv ID exists -->
+              <span class="link-block">
+                <span class="button is-normal is-rounded is-dark is-soon" aria-disabled="true">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv (coming soon)</span>
+                </span>
+              </span>
+
+              <span class="link-block">
+                <span class="button is-normal is-rounded is-dark is-soon" aria-disabled="true">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code (coming soon)</span>
+                </span>
+              </span>
+
+              <span class="link-block">
+                <span class="button is-normal is-rounded is-dark is-soon" aria-disabled="true">
+                  <span class="icon"><i class="fas fa-database"></i></span>
+                  <span>Dataset (coming soon)</span>
+                </span>
+              </span>
             </div>
           </div>
         </div>
@@ -325,159 +184,467 @@
     </div>
   </div>
 </section>
-<!-- Paper Title and Authors -->
 
-<!-- Teaser Figure -->
+<!-- Teaser (main paper, Figure 1) -->
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <img src="static/images/teaser_final.png" alt="MY ALT TEXT"/>
-      <!-- <h2 class="subtitle has-text-centered">
-        Average chamfer distance across all house objects as more acquisitions are made.
-      </h2> -->
+      <figure class="paper-figure">
+        <img src="static/images/teaser.png"
+             alt="Three frames of a person on a video call, leaning out of frame, drinking from a glass, and holding a mug, with the foreground composited onto green by MediaPipe and by RVM and VideoMaMa with SAM3-UNet before and after finetuning on TeleMatte. MediaPipe and pretrained RVM cut off the arm and the held objects; pretrained VideoMaMa keeps chairs and tables from the background. After finetuning, both keep the person and the held objects and remove the background.">
+        <figcaption>
+          MediaPipe, which powers background effects in Google Meet, and pretrained RVM cut off held objects and parts of the body,
+          while pretrained VideoMaMa with SAM3-UNet includes additional background objects. Finetuning on TeleMatte fixes these errors.
+        </figcaption>
+      </figure>
     </div>
   </div>
 </section>
-<!-- Teaser Figure -->
 
-<!-- Paper abstract -->
-<section class="section hero is-light">
+<!-- Abstract (verbatim from the paper) -->
+<section class="section has-background-light">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <h2 class="title is-3" style="margin-bottom: 2rem; margin-top: -0.5rem;">Abstract</h2>
+        <h2 class="title is-3 section-title">Abstract</h2>
         <div class="content has-text-justified">
           <p>
-            Large vision-language models (VLMs) have improved embodied question answering (EQA) agents by providing strong semantic priors for open-vocabulary reasoning. However, when used directly for step-level exploration, VLMs often exhibit frontier oscillations, unstable back-and-forth movements caused by overconfidence and miscalibration, leading to inefficient navigation and degraded answer quality. We propose Prune-Then-Plan, a simple and effective framework that stabilizes exploration through step-level calibration. Instead of trusting raw VLM scores, our method prunes implausible frontier choices using a Holm-Bonferroni based pruning procedure and then delegates final decisions to a coverage-based planner. This separation converts overconfident predictions into conservative, interpretable actions by relying on human-level judgments to calibrate the step-level behavior of VLMs. Integrated into the 3D-Mem EQA framework, our approach achieves relative improvements of up to 49% and 33% in visually grounded SPL and LLM-Match respectively over baselines. Overall our method achieves better scene coverage under equal exploration budgets on both OpenEQA and EXPRESS-Bench.
+            Every major teleconferencing platform offers real-time background replacement, yet these systems still fail in common situations &ndash; they cut off objects that the speaker is holding, miss fingers during gestures, and treat people in the background as part of the call. These systems employ real-time, auxiliary-free video matting techniques that learn which objects belong to the foreground from their training data. However, existing datasets rarely contain a variety of scenarios that we often encounter in practice &ndash; object interactions, pose variations, challenging lighting, and complex backgrounds. We argue that the drawbacks of existing video matting are a data problem rather than a modeling one, and present TeleMatte, a video matting dataset and generation pipeline for teleconferencing. TeleMatte generates videos from an attribute grid covering scene, lighting, subject appearance, framing, pose, as well as held and worn objects, labels them with SAM&nbsp;3 and the guided matting model VideoMaMa, and checks each video and its matte with a hybrid human-VLM quality judge. Across six auxiliary-free models, RVM with ResNet and MobileNet, BiRefNet, VideoMaMa guided with automatic segmentation from GFM, SAM2-UNet and SAM3-UNet, when finetuned on TeleMatte reduces MAD by 60% and MSE by 70% on real-world captures with chroma-keyed ground truth.
           </p>
         </div>
       </div>
     </div>
   </div>
 </section>
-<!-- End paper abstract -->
 
-
-<!-- Arch Diagram -->
-<section class="section is-light">
+<!-- Method (main paper, Figure 2) + Videos S1-S3 -->
+<section class="section">
   <div class="container is-max-desktop">
-    <!-- <div class="columns is-centered has-text-centered">
-      <h1 class="title is-3">Model architecture</h1>
-    </div> -->
-    <div class="columns is-centered has-text-centered">
-      <h1 class="title is-3" style="margin-bottom: -2rem;">Prune-Then-Plan Method Overview</h1>
-    </div>
+    <h2 class="title is-3 has-text-centered section-title">The TeleMatte Pipeline</h2>
 
-    <div class="hero-body">
-      <img src="static/images/flow_final.png" alt="MY ALT TEXT"/>
-      <p class="subtitle has-text-left" style="margin-top: 0.7rem;">
-        Overview of the Prune-Then-Plan method. The agent traverses the scene and passes egocentric captures to the 3D-Mem world representation to update scene memory and compute frontiers. We subsequently query the VLM to assess its confidence in each frontier’s potential to move the agent closer to a correct answer. The resulting confidences are converted into step-normalized scores and then into p-values via our empirical cumulative distribution function to support pruning. Finally, we employ multiple hypothesis testing to detect and prune bad frontiers, allowing the agent to proceed toward the nearest surviving frontier and iterate the process.
+    <figure class="paper-figure">
+      <img src="static/images/pipeline.png"
+           alt="Diagram of the closed-loop TeleMatte pipeline: the current attribute distribution feeds prompt synthesis by a VLM; LTX-2 generates videos at 1920 by 1088; SAM 3 produces segmentation masks and VideoMaMa turns them into alpha mattes; a quality judge, VLM or human, scores each video and matte; accepted videos are added to TeleMatte, which updates the attribute distribution.">
+      <figcaption>
+        A VLM writes prompts from the current attribute distribution, and LTX-2 generates videos from them.
+        SAM&nbsp;3 segments the subject and objects named in each video's attributes, and VideoMaMa turns the masks into alpha mattes.
+        A quality judge (VLM or human) accepts or rejects each video and its matte, and accepted videos are added to TeleMatte,
+        whose updated attribute distribution steers the next round.
+      </figcaption>
+    </figure>
+
+    <div class="content section-lead" style="margin-top: 2.5rem;">
+      <h3 class="title is-4 has-text-centered">From prompt to alpha matte</h3>
+      <p>
+        TeleMatte contains 950 generated clips at 1920&times;1088, each five seconds long at 24&nbsp;fps, with per-frame alpha mattes.
+        Each video below shows the generated frame, the SAM&nbsp;3 mask for each text prompt, the composite mask,
+        the VideoMaMa alpha matte, and the foreground composited onto green.
       </p>
     </div>
-  </div>
-</section>
-<!-- Arch Diagram -->
 
-<!-- Chamfer distance graph + table -->
-<section class="section is-light">
-  <div class="container is-max-desktop">
-
-    <div class="columns is-centered has-text-centered" style="margin-top: -7rem;">
-      <h1 class="title is-3" style="margin-bottom: -2.5rem;">Evaluation Results</h1>
-    </div>
-
-    <div class="hero-body">
-      <img src="static/images/results_table_full.png" alt="MY ALT TEXT"/>
-      <p class="subtitle has-text-left">
-        Comparison of different EQA exploration methods on OpenEQA and Express-Bench. Metrics include visually grounded efficiency (SPL) and answer quality (LLM-Match/EAC), scene coverage (Coverage AUC), and path smoothness (Curvature).
-      </p>
-    </div>
-  </div>
-</section>
-<!-- Chamfer distance graph + table -->
-
-
-<!-- Youtube video -->
-<!-- <section class="hero is-small is-light">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title is-3">Video Presentation</h2>
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          
-          <div class="publication-video">
-            <iframe src="https://www.youtube.com/embed/JkaxUblCGz0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-          </div>
-        </div>
+    <div class="carousel tm-carousel" id="dataset-carousel">
+      <div class="item">
+        <video poster="static/videos/web_videos/pipeline_S1_cup_poster.jpg" preload="metadata" autoplay muted loop playsinline width="100%">
+          <source src="static/videos/web_videos/pipeline_S1_cup.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/web_videos/pipeline_S2_pen_poster.jpg" preload="metadata" autoplay muted loop playsinline width="100%">
+          <source src="static/videos/web_videos/pipeline_S2_pen.mp4" type="video/mp4">
+        </video>
+      </div> 
+      <div class="item">
+        <video poster="static/videos/web_videos/pipeline_S3_headphones_poster.jpg" preload="metadata" autoplay muted loop playsinline  width="100%">
+          <source src="static/videos/web_videos/pipeline_S3_headphones.mp4" type="video/mp4">
+        </video>
       </div>
     </div>
   </div>
-</section> -->
-<!-- End youtube video -->
+</section>
 
+<!-- TeleMatte-GS benchmark + Videos S4-S6 -->
+<section class="section has-background-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">TeleMatte-GS Benchmark</h2>
+    <div class="content section-lead">
+      <p>
+        TeleMatte-GS is a real green-screen benchmark with chroma-keyed ground truth: 24 clips of three participants recorded
+        with a consumer webcam and composited onto room backgrounds. Participants interact with objects that do not appear in
+        TeleMatte, such as an orange ball, a soda can and a pair of sunglasses, under three lighting conditions: direct sun outdoors,
+        uniform indoor lighting, and low diffuse light on a staircase. Each video shows the green-screen capture,
+        the chroma-keyed alpha matte, and the composite used as evaluation input.
+      </p>
+    </div>
 
-<!-- Paper poster -->
-<!-- <section class="hero is-small is-light">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title">Poster</h2>
+    <!-- Placeholder videos: Supplementary Videos S4-S6 -->
+    <div class="carousel tm-carousel" id="benchmark-carousel">
 
-      <iframe  src="static/pdfs/sample.pdf" width="100%" height="550">
-          </iframe>
-        
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_1_sunglasses_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_1_sunglasses.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_2_hair_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_2_hair.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_3_bottle_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_3_bottle.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_4_headphones_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_4_headphones.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_5_mug_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_5_mug.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_6_pen_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_6_pen.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="item">
+        <video poster="static/videos/gs_videos/gs_7_phone_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/gs_videos/gs_7_phone.mp4" type="video/mp4">
+        </video>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Results: Table 1 -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Results</h2>
+    <div class="content section-lead">
+      <p>
+        We finetune three auxiliary-free models, RVM (MobileNet), RVM (ResNet) and BiRefNet, and guide VideoMaMa with three
+        segmentation models, GFM, SAM2-UNet and SAM3-UNet, finetuned on TeleMatte. Finetuning on TeleMatte improves all six models.
+        TeleMatte-GS, whose ground truth comes from chroma keying, is our main benchmark.
+      </p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="table is-narrow is-hoverable results-table">
+        <thead>
+          <tr>
+            <th class="method" rowspan="2">Method</th>
+            <th rowspan="2">Training</th>
+            <th colspan="4">MS-VCD (pseudo-GT)</th>
+            <th colspan="4" class="main-bench">TeleMatte-GS (chroma-key GT)</th>
+          </tr>
+          <tr>
+            <th>MAD</th><th>MSE</th><th>Grad</th><th>dtSSD</th>
+            <th class="main-bench">MAD</th><th class="main-bench">MSE</th><th class="main-bench">Grad</th><th class="main-bench">dtSSD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="10">Guided: VideoMaMa + segmentation model</td></tr>
+
+          <tr>
+            <td class="method" rowspan="2">GFM</td><td>VideoMatte240K</td>
+            <td>135.26</td><td>124.06</td><td>40.57</td><td>2.92</td>
+            <td>134.45</td><td>119.75</td><td>34.54</td><td>4.18</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>7.11<span class="delta better">(+95%)</span></td>
+            <td>4.55<span class="delta better">(+96%)</span></td>
+            <td>3.85<span class="delta better">(+91%)</span></td>
+            <td>1.53<span class="delta better">(+48%)</span></td>
+            <td>15.77<span class="delta better">(+88%)</span></td>
+            <td>10.86<span class="delta better">(+91%)</span></td>
+            <td>7.61<span class="delta better">(+78%)</span></td>
+            <td>3.55<span class="delta better">(+15%)</span></td>
+          </tr>
+
+          <tr>
+            <td class="method" rowspan="2">SAM2-UNet</td><td>VideoMatte240K</td>
+            <td>20.56</td><td>17.72</td><td>12.11</td><td>1.45</td>
+            <td>48.84</td><td>41.92</td><td>30.15</td><td>3.38</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>1.09<span class="delta better">(+95%)</span></td>
+            <td>0.36<span class="delta better">(+98%)</span></td>
+            <td>0.94<span class="delta better">(+92%)</span></td>
+            <td>0.82<span class="delta better">(+43%)</span></td>
+            <td>12.22<span class="delta better">(+75%)</span></td>
+            <td>7.95<span class="delta better">(+81%)</span></td>
+            <td>6.66<span class="delta better">(+78%)</span></td>
+            <td>3.06<span class="delta better">(+9%)</span></td>
+          </tr>
+
+          <tr>
+            <td class="method" rowspan="2">SAM3-UNet</td><td>VideoMatte240K</td>
+            <td>51.08</td><td>44.55</td><td>26.67</td><td>1.93</td>
+            <td>77.22</td><td>68.98</td><td>44.69</td><td>3.38</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>1.11<span class="delta better">(+98%)</span></td>
+            <td>0.33<span class="delta better">(+99%)</span></td>
+            <td>0.88<span class="delta better">(+97%)</span></td>
+            <td>0.63<span class="delta better">(+67%)</span></td>
+            <td>13.73<span class="delta better">(+82%)</span></td>
+            <td>9.45<span class="delta better">(+86%)</span></td>
+            <td>6.66<span class="delta better">(+85%)</span></td>
+            <td>3.09<span class="delta better">(+9%)</span></td>
+          </tr>
+
+          <tr class="ft-row">
+            <td class="method">SAM&nbsp;3</td><td>Prompt: <em>person</em></td>
+            <td>9.08</td><td>7.05</td><td>6.52</td><td>1.78</td>
+            <td>23.66</td><td>18.48</td><td>9.11</td><td>4.51</td>
+          </tr>
+
+          <tr class="group-row"><td colspan="10">Auxiliary-free</td></tr>
+
+          <tr>
+            <td class="method" rowspan="2">RVM (MobileNet)</td><td>Pretrained</td>
+            <td>8.27</td><td>4.15</td><td>9.06</td><td>3.19</td>
+            <td>15.98</td><td>9.76</td><td>18.82</td><td>4.94</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>7.40<span class="delta better">(+11%)</span></td>
+            <td>3.41<span class="delta better">(+18%)</span></td>
+            <td>11.67<span class="delta worse">(&minus;29%)</span></td>
+            <td>3.18<span class="delta better">(+0.3%)</span></td>
+            <td>8.30<span class="delta better">(+48%)</span></td>
+            <td>3.02<span class="delta better">(+69%)</span></td>
+            <td>13.32<span class="delta better">(+29%)</span></td>
+            <td>3.32<span class="delta better">(+33%)</span></td>
+          </tr>
+
+          <tr>
+            <td class="method" rowspan="2">RVM (ResNet)</td><td>Pretrained</td>
+            <td>7.68</td><td>3.53</td><td>8.67</td><td>2.96</td>
+            <td>24.31</td><td>16.79</td><td>17.62</td><td>5.14</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>7.04<span class="delta better">(+8%)</span></td>
+            <td>3.24<span class="delta better">(+8%)</span></td>
+            <td>10.42<span class="delta worse">(&minus;20%)</span></td>
+            <td>3.01<span class="delta worse">(&minus;2%)</span></td>
+            <td>9.22<span class="delta better">(+62%)</span></td>
+            <td>4.00<span class="delta better">(+76%)</span></td>
+            <td>12.67<span class="delta better">(+28%)</span></td>
+            <td>3.29<span class="delta better">(+36%)</span></td>
+          </tr>
+
+          <tr>
+            <td class="method" rowspan="2">BiRefNet</td><td>Pretrained</td>
+            <td>4.62</td><td>2.38</td><td>2.97</td><td>2.85</td>
+            <td>15.61</td><td>10.58</td><td>11.39</td><td>5.30</td>
+          </tr>
+          <tr class="ft-row">
+            <td>+ TeleMatte</td>
+            <td>2.93<span class="delta better">(+37%)</span></td>
+            <td>0.86<span class="delta better">(+64%)</span></td>
+            <td>3.80<span class="delta worse">(&minus;28%)</span></td>
+            <td>1.83<span class="delta better">(+36%)</span></td>
+            <td>14.74<span class="delta better">(+6%)</span></td>
+            <td>8.54<span class="delta better">(+19%)</span></td>
+            <td>10.61<span class="delta better">(+7%)</span></td>
+            <td>4.34<span class="delta better">(+18%)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-caption">
+      Video matting before and after finetuning on TeleMatte. All metrics are lower-is-better. In guided rows, VideoMaMa is frozen
+      and driven by a segmentation model trained on VideoMatte240K or finetuned on TeleMatte; SAM&nbsp;3 with a fixed prompt is an
+      off-the-shelf baseline. Parentheses give the relative change from the row above (green: better, red: worse).
+      MS-VCD references are generated by VideoMaMa, so guided rows on MS-VCD mainly measure mask agreement.
+    </p>
+  </div>
+</section>
+
+<!-- Qualitative results: one slide per method (placeholders)
+<section class="section has-background-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Qualitative Comparison</h2>
+    <div class="content section-lead">
+      <p>
+        Before finetuning, the auxiliary-free methods leave holes or drop body parts and held objects, while the guided pipelines
+        keep background objects and people. Finetuning on TeleMatte fixes most of these errors. Use the arrows to switch between methods.
+      </p>
+    </div>
+
+    <div class="carousel tm-carousel" id="qualitative-carousel">
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/rvm_mobilenet.png" alt="RVM (MobileNet) mattes before and after finetuning on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: RVM (MobileNet), pretrained vs. + TeleMatte<br><code>static/images/results/rvm_mobilenet.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">RVM (MobileNet)</span> &middot; pretrained vs. + TeleMatte</p>
+      </div>
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/rvm_resnet.png" alt="RVM (ResNet) mattes before and after finetuning on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: RVM (ResNet), pretrained vs. + TeleMatte<br><code>static/images/results/rvm_resnet.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">RVM (ResNet)</span> &middot; pretrained vs. + TeleMatte</p>
+      </div>
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/birefnet.png" alt="BiRefNet mattes before and after finetuning on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: BiRefNet, pretrained vs. + TeleMatte<br><code>static/images/results/birefnet.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">BiRefNet</span> &middot; pretrained vs. + TeleMatte</p>
+      </div>
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/videomama_gfm.png" alt="VideoMaMa guided by GFM, before and after finetuning GFM on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: VideoMaMa + GFM, VideoMatte240K vs. + TeleMatte<br><code>static/images/results/videomama_gfm.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">VideoMaMa + GFM</span> &middot; VideoMatte240K vs. + TeleMatte</p>
+      </div>
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/videomama_sam2unet.png" alt="VideoMaMa guided by SAM2-UNet, before and after finetuning SAM2-UNet on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: VideoMaMa + SAM2-UNet, VideoMatte240K vs. + TeleMatte<br><code>static/images/results/videomama_sam2unet.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">VideoMaMa + SAM2-UNet</span> &middot; VideoMatte240K vs. + TeleMatte</p>
+      </div>
+      <div class="item">
+        <figure class="media-slot">
+          <img src="static/images/results/videomama_sam3unet.png" alt="VideoMaMa guided by SAM3-UNet, before and after finetuning SAM3-UNet on TeleMatte." onerror="this.parentElement.classList.add('is-missing')">
+          <div class="slot-label">Placeholder: VideoMaMa + SAM3-UNet, VideoMatte240K vs. + TeleMatte<br><code>static/images/results/videomama_sam3unet.png</code></div>
+        </figure>
+        <p class="carousel-caption"><span class="slide-label">VideoMaMa + SAM3-UNet</span> &middot; VideoMatte240K vs. + TeleMatte</p>
       </div>
     </div>
-  </section> -->
-<!--End paper poster -->
+  </div>
+</section>  -->
 
-
-<!--BibTex citation -->
-  <section class="section" id="BibTeX" style="margin-top: -5rem;">
-    <div class="container is-max-desktop content">
-      <h2 class="title">BibTeX</h2>
-      <pre><code></code></pre>
+<!-- Video comparisons: Videos S7-S10 (placeholders) -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Video Comparisons</h2>
+    <div class="content section-lead">
+      <p>
+        The first column shows the input, the reference matte, and MediaPipe; each method column shows the model before (top)
+        and after (bottom) finetuning on TeleMatte. MS-VCD clips play at a reduced frame rate and are shown twice.
+      </p>
     </div>
+
+    <!-- Placeholder videos: Supplementary Videos S7-S10 -->
+    <div class="carousel tm-carousel" id="comparison-carousel">
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_msvcd_1_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_msvcd_1.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_msvcd_2_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_msvcd_2.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_msvcd_3_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_msvcd_3.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_msvcd_4_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_msvcd_4.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_gs_1_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_gs_1.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_gs_2_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_gs_2.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_gs_3_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_gs_3.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video poster="static/videos/comparison_videos/cmp_gs_4_poster.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="static/videos/comparison_videos/cmp_gs_4.mp4" type="video/mp4">
+        </video>
+      </div>
+  </div>
 </section>
-<!--End BibTex citation -->
 
+<!-- Real-world footage (supplementary Figure S8, placeholder).
+     Use the composed figure only: row (c) is face-blurred and must not be cropped or enlarged. -->
+<section class="section has-background-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered section-title">Real-World Footage</h2>
+    <div class="content section-lead">
+      <p>
+        On footage recorded without a green screen, with unseen objects, people in the background and varied lighting,
+        finetuning on TeleMatte brings the same improvements as on the two benchmarks: bystanders and background are excluded,
+        held objects are kept, and the body is recovered under unusual lighting.
+      </p>
+    </div>
+    <figure class="paper-figure">
+      <div class="media-slot">
+        <img src="static/images/real_world.png"
+             alt="Five real-world video-call frames, each shown with MediaPipe and six matting methods before and after finetuning on TeleMatte. Red boxes mark errors of pretrained methods that finetuning removes; yellow boxes mark errors that occur after finetuning."
+             onerror="this.parentElement.classList.add('is-missing')">
+        <div class="slot-label">Placeholder: supplementary Figure S8 (composed figure)<br><code>static/images/real_world.png</code></div>
+      </div>
+      <figcaption>
+        Each example shows the input and MediaPipe, followed by every method before (Pretrained) and after (+TeleMatte) finetuning;
+        this footage has no reference matte. Red boxes mark errors of a pretrained method that finetuning removes, and yellow boxes
+        mark errors that occur after finetuning.
+      </figcaption>
+    </figure>
+  </div>
+</section>
 
-<!-- Acknowledgement for template -->
+<!-- BibTeX. TODO: replace with the arXiv entry once the ID exists. -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre class="bibtex"><code>@article{patel2026telematte,
+  title   = {TeleMatte: Synthesizing Video Matting Data for Background Replacement in Video Calls},
+  author  = {Patel, Prakrut and Krasinski, Ryan and Li, Haoze and Sugg, Katie and Vyas, Shikha and
+             Ravi, Shreya and Wang, Mengnan and Song, Miao and Sengupta, Roni},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
 <footer class="footer">
   <div class="container">
     <div class="columns is-centered">
       <div class="column is-8">
         <div class="content">
-
           <p>
-            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page. 
-            Model Visualization code was adopted from the <a href="https://asdunnbe.github.io/NFL-BA/" target="_blank">NFL-BA</a> project page.
-            
-            <!-- You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative -->
-            <!-- Commons Attribution-ShareAlike 4.0 International License</a>. -->
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+            which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
           </p>
-
         </div>
       </div>
     </div>
   </div>
 </footer>
-<!-- Acknowledgement for template -->
 
-
-<!-- Statcounter code for VIN-NBV Project Page
-https://noahfrahm.github.io/VIN-NBVProjectPage/ on Google Sites (new) -->
-<script type="text/javascript">
-  var sc_project=13134560; 
-  var sc_invisible=1; 
-  var sc_security="09ff54e7"; 
- </script>
-<script type="text/javascript"
-src="https://www.statcounter.com/counter/counter.js" async></script>
-<noscript><div class="statcounter"><a title="Web Analytics"
-href="https://statcounter.com/" target="_blank"><img class="statcounter"
-src="https://c.statcounter.com/13134560/0/09ff54e7/1/" alt="Web Analytics"
-referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
-<!-- End of Statcounter Code -->
-
-  </body>
-  </html>
+</body>
+</html>
