@@ -4,7 +4,7 @@
  *   pane 0          input
  *   pane 1 + 2k     method k, pretrained
  *   pane 2 + 2k     method k, + TeleMatte
- * (panes 13-15 are empty). The left canvas draws pane 0. The right canvas draws the selected method's
+ * pane 13 is MediaPipe and panes 14-15 are empty. The left canvas draws pane 0. The right canvas draws the selected method's
  * pretrained pane, with its + TeleMatte pane on the right of the draggable split.
  *
  * Markup (one per carousel slide):
@@ -22,14 +22,52 @@
  */
 (function () {
   'use strict';
-  var COLS = 4, ROWS = 4;
+  var COLS = 4, ROWS = 4, MP_PANE = 13;
   var all = [];
+
+  // Left side of each slide: input on top, MediaPipe below, each half the height of the slider pane on the right
+  // (which keeps its size). Built here so index.html needs no change; on phones the two sit side by side above it.
+  var CSS = [
+    '.vc.vc-has-mp { grid-template-columns: calc((100% - 0.5rem) / 4) calc((100% - 0.5rem) / 2); justify-content: center; }',
+    '.vc-has-mp .vc-left { position: relative; min-width: 0; }',
+    '.vc-has-mp .vc-stack { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; gap: 0.5rem; }',
+    '.vc-has-mp .vc-stack .vc-pane { flex: 1 1 0; min-height: 0; }',
+    '.tm-carousel .vc-has-mp .vc-stack .vc-pane canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }',
+    '@media screen and (max-width: 768px) {',
+    '  .vc.vc-has-mp { grid-template-columns: 1fr; }',
+    '  .vc-has-mp .vc-stack { position: static; display: grid; grid-template-columns: 1fr 1fr; }',
+    '  .tm-carousel .vc-has-mp .vc-stack .vc-pane canvas { position: static; height: auto; }',
+    '}'
+  ].join('\n');
+
+  function addMediaPipe(el, inputCanvas) {
+    // wrap the input pane in a column and add a MediaPipe pane under it
+    var inPane = inputCanvas.parentNode;
+    var col = document.createElement('div'), stack = document.createElement('div');
+    col.className = 'vc-left';
+    stack.className = 'vc-stack';
+    inPane.parentNode.insertBefore(col, inPane);
+    col.appendChild(stack);
+    stack.appendChild(inPane);
+    var mpPane = document.createElement('div'), c = document.createElement('canvas'), tag = document.createElement('span');
+    mpPane.className = 'vc-pane';
+    c.className = 'vc-mp';
+    c.width = inputCanvas.width; c.height = inputCanvas.height;
+    tag.className = 'vc-tag';
+    tag.textContent = 'MediaPipe (Google)';
+    mpPane.appendChild(c);
+    mpPane.appendChild(tag);
+    stack.appendChild(mpPane);
+    el.classList.add('vc-has-mp');
+    return c;
+  }
 
   function Compare(el) {
     this.el = el;
     this.method = 0;
     this.split = 0.5;
     this.inputCanvas = el.querySelector('.vc-input');
+    this.mpCanvas = addMediaPipe(el, this.inputCanvas);
     this.sliderCanvas = el.querySelector('.vc-slider');
     this.splitPane = el.querySelector('.vc-split');
     this.handle = el.querySelector('.vc-handle');
@@ -59,7 +97,7 @@
     var pw = Math.round(w / COLS), ph = Math.round(h / ROWS);
     if (this.pw === pw && this.ph === ph) return;
     this.pw = pw; this.ph = ph;
-    [this.inputCanvas, this.sliderCanvas].forEach(function (c) { c.width = pw; c.height = ph; });
+    [this.inputCanvas, this.mpCanvas, this.sliderCanvas].forEach(function (c) { c.width = pw; c.height = ph; });
   };
 
   Compare.prototype.pane = function (ctx, src, i, sx0, sx1) {
@@ -76,6 +114,7 @@
     if (!src) return;
     var a = this.inputCanvas.getContext('2d'), b = this.sliderCanvas.getContext('2d');
     this.pane(a, src, 0, 0, 1);
+    this.pane(this.mpCanvas.getContext('2d'), src, MP_PANE, 0, 1);
     this.pane(b, src, 1 + 2 * this.method, 0, this.split);
     this.pane(b, src, 2 + 2 * this.method, this.split, 1);
   };
@@ -167,6 +206,9 @@
   }
 
   function init() {
+    var st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
     Array.prototype.forEach.call(document.querySelectorAll('.vc'), function (el) { all.push(new Compare(el)); });
     Array.prototype.forEach.call(document.querySelectorAll('.vc-methods'), bindMethods);
     var check = function () { all.forEach(function (c) { c.checkVisible(); }); };
