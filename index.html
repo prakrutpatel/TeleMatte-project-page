@@ -60,11 +60,11 @@
 
     /* Carousels: one slide at a time, caption under each slide */
     .tm-carousel { overflow: hidden; width: 100%; max-width: 100%; }
-    .tm-carousel .slider-pagination { position: static; padding-top: 0.25rem; }
+    .tm-carousel .slider-pagination { position: static; padding-top: 1rem; }
     .tm-carousel .item { padding: 0 0.25rem; }
     .tm-carousel video,
-    .tm-carousel img { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
-    .tm-carousel .carousel-caption { margin-bottom: 0.5rem; }
+    .tm-carousel img { width: 100%; height: auto; display: block; border-radius: 6px; background: transparent; border: 0; outline: none; }
+    .tm-carousel .carousel-caption { margin-top: 0rem; margin-bottom: 0.2rem; font-weight: 500; }
     .tm-carousel .slide-label { font-weight: 600; color: #363636; }
     /* Prev/next arrows sit in side gutters, outside the slides. static/js/index.js moves them from
        .slider (which clips the slides) up into .tm-carousel and sets their `top` to the vertical
@@ -126,8 +126,8 @@
     pre.bibtex { white-space: pre-wrap; word-break: break-word; }
     /* Input + before/after slider (static/js/video-compare.js) */
     .vc { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    .vc-pane { position: relative; border-radius: 6px; overflow: hidden; background: #000; line-height: 0; }
-    .tm-carousel .vc-pane canvas { width: 100%; height: auto; display: block; }
+    .vc-pane { position: relative; border-radius: 6px; overflow: hidden; background: transparent; line-height: 0; }
+    .tm-carousel .vc-pane canvas { width: 100%; height: auto; display: block;}
     .vc-split { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
     .vc-split:focus-visible { box-shadow: 0 0 0 3px #123d6e; }
     .vc-handle { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff;
@@ -155,7 +155,7 @@
     @media screen and (max-width: 768px) {
       .vc { grid-template-columns: 1fr; }
     }
-    .teaser-video { width: 100%; height: auto; display: block; }
+    .teaser-video { width: 100%; height: auto; display: block; background: transparent; border: 0; outline: none; }
   </style>
 </head>
 <body>
@@ -281,7 +281,7 @@
         <video poster="static/videos/web_videos_loop/pipeline_S2_pen_poster.jpg" preload="metadata" autoplay muted loop playsinline width="100%">
           <source src="static/videos/web_videos_loop/pipeline_S2_pen.mp4" type="video/mp4">
         </video>
-      </div> 
+      </div>
       <div class="item">
         <video poster="static/videos/web_videos_loop/pipeline_S3_headphones_poster.jpg" preload="metadata" autoplay muted loop playsinline  width="100%">
           <source src="static/videos/web_videos_loop/pipeline_S3_headphones.mp4" type="video/mp4">
@@ -299,7 +299,7 @@
       </p>
     </div>
 
-    
+
   </div>
 </section>
 
@@ -527,76 +527,76 @@
     </div>
     <div class="carousel tm-carousel" id="comparison-carousel">
       <div class="item">
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
         <div class="vc" data-video="static/videos/comparison_slider/msvcd_1.mp4" data-poster="static/videos/comparison_slider/msvcd_1_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
         <div class="vc" data-video="static/videos/comparison_slider/msvcd_2.mp4" data-poster="static/videos/comparison_slider/msvcd_2_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
         <div class="vc" data-video="static/videos/comparison_slider/msvcd_3.mp4" data-poster="static/videos/comparison_slider/msvcd_3_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">MS-VCD</p>
         <div class="vc" data-video="static/videos/comparison_slider/msvcd_4.mp4" data-poster="static/videos/comparison_slider/msvcd_4_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">MS-VCD</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
         <div class="vc" data-video="static/videos/comparison_slider/gs_1.mp4" data-poster="static/videos/comparison_slider/gs_1_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
         <div class="vc" data-video="static/videos/comparison_slider/gs_2.mp4" data-poster="static/videos/comparison_slider/gs_2_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
         <div class="vc" data-video="static/videos/comparison_slider/gs_3.mp4" data-poster="static/videos/comparison_slider/gs_3_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
       <div class="item">
+        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
         <div class="vc" data-video="static/videos/comparison_slider/gs_4.mp4" data-poster="static/videos/comparison_slider/gs_4_poster.jpg">
           <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
           <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">TeleMatte-GS</p>
       </div>
     </div>
   </div>
@@ -622,25 +622,22 @@
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
       <div class="item">
         <div class="vc" data-video="static/videos/real_slider/real_2.mp4" data-poster="static/videos/real_slider/real_2_poster.jpg">
-          <div class="vc-pane"><canvas class="vc-input" width="640" height="426"></canvas><span class="vc-tag">Input</span></div>
-          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="426"></canvas>
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
       <div class="item">
         <div class="vc" data-video="static/videos/real_slider/real_3.mp4" data-poster="static/videos/real_slider/real_3_poster.jpg">
-          <div class="vc-pane"><canvas class="vc-input" width="640" height="426"></canvas><span class="vc-tag">Input</span></div>
-          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="426"></canvas>
+          <div class="vc-pane"><canvas class="vc-input" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+          <div class="vc-pane vc-split"><canvas class="vc-slider" width="640" height="360"></canvas>
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
       <div class="item">
         <div class="vc" data-video="static/videos/real_slider/real_4.mp4" data-poster="static/videos/real_slider/real_4_poster.jpg">
@@ -649,7 +646,6 @@
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
       <div class="item">
         <div class="vc" data-video="static/videos/real_slider/real_5.mp4" data-poster="static/videos/real_slider/real_5_poster.jpg">
@@ -658,7 +654,6 @@
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
       <div class="item">
         <div class="vc" data-video="static/videos/real_slider/real_6.mp4" data-poster="static/videos/real_slider/real_6_poster.jpg">
@@ -667,7 +662,6 @@
             <div class="vc-handle"><span class="vc-knob"></span></div>
             <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
         </div>
-        <p class="carousel-caption has-text-centered">Real-world clip</p>
       </div>
     </div>
   </div>
