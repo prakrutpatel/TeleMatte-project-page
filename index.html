@@ -29,7 +29,8 @@
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <!-- Font Awesome icons are drawn as inline SVG by static/js/fontawesome.all.min.js; its CSS/webfont build is not
+       loaded (static/webfonts/ is not in the repo). -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="static/css/index.css">
 
@@ -288,7 +289,6 @@
         </video>
       </div>
     </div>
-
     <div class="content section-lead" style="margin-top: 2.5rem;">
       <h4 class="title is-4 has-text-centered">Prompt to Alpha Matte</h4>
       <p>
@@ -298,8 +298,6 @@
         whose updated attribute distribution steers the next round of generation.
       </p>
     </div>
-
-
   </div>
 </section>
 
@@ -307,15 +305,13 @@
 <section class="section has-background-light">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered section-title">TeleMatte-GS Benchmark</h2>
-    <!--<div class="content section-lead">
+    <div class="content section-lead">
       <p>
         TeleMatte-GS is a real green-screen benchmark with chroma-keyed ground truth: 24 clips of three participants recorded
-        with a consumer webcam and composited onto room backgrounds. Participants interact with objects that do not appear in
-        TeleMatte, such as an orange ball, a soda can and a pair of sunglasses, under three lighting conditions: direct sun outdoors,
-        uniform indoor lighting, and low diffuse light on a staircase. Each video shows the green-screen capture,
+        with a consumer webcam and composited onto room backgrounds. Each video shows the green-screen capture,
         the chroma-keyed alpha matte, and the composite used as evaluation input.
       </p>
-    </div> -->
+    </div>
 
     <!-- Placeholder videos: Supplementary Videos S4-S6 -->
     <div class="carousel tm-carousel" id="benchmark-carousel">
@@ -362,11 +358,6 @@
         </video>
       </div>
     </div>
-    <p>
-        TeleMatte-GS is a real green-screen benchmark with chroma-keyed ground truth: 24 clips of three participants recorded
-        with a consumer webcam and composited onto room backgrounds. Each video shows the green-screen capture,
-        the chroma-keyed alpha matte, and the composite used as evaluation input.
-      </p>
   </div>
 </section>
 

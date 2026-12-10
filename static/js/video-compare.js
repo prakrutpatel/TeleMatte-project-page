@@ -18,12 +18,22 @@
  *
  * The <video> elements are hidden and appended to <body>, outside the carousel, so the carousel's
  * "video {width: 100%}" styling and slide cloning never touch them. A video loads when its slide first comes
- * into view, plays while visible and pauses otherwise.
+ * into view, plays while visible and pauses otherwise. "Visible" is measured against the carousel's .slider,
+ * which clips the slides (its .slider-container child is the moving track, as wide as all slides together), so
+ * the neighbouring slides never decode.
+ *
+ * Canvases are redrawn once per decoded video frame (requestVideoFrameCallback, or a 30 Hz check of currentTime
+ * where that is missing), and dragging the split redraws only the slider canvas, at most once per animation frame.
+ *
+ * The same visibility rule plays and pauses the page's other autoplaying <video> elements (teaser, dataset and
+ * benchmark carousels), so videos that are scrolled away or on a hidden slide stop decoding.
  */
 (function () {
   'use strict';
   var COLS = 4, ROWS = 4, MP_PANE = 13;
   var all = [];
+  var natives = [];  // other autoplaying <video> elements on the page
+  var HAS_RVFC = typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
 
   // Left side of each slide: input on top, MediaPipe below, each half the height of the slider pane on the right
   // (which keeps its size). Built here so index.html needs no change; on phones the two sit side by side above it.
@@ -71,21 +81,28 @@
     this.sliderCanvas = el.querySelector('.vc-slider');
     this.splitPane = el.querySelector('.vc-split');
     this.handle = el.querySelector('.vc-handle');
-    this.carousel = el.closest('.slider-container, .tm-carousel, .carousel');  // the clipping box of the slides
+    this.clip = clipBox(el);  // the clipping box of the slides
     this.ready = false;     // video has a decoded frame
     this.loaded = false;    // video src assigned
     this.visible = false;
+    this.needsSplit = false;  // slider canvas waits for a redraw (split or method changed)
+    this.watching = false;    // a requestVideoFrameCallback is pending
+    this.lastFrameCb = 0;     // time of the last requestVideoFrameCallback
+    this.lastDraw = 0;
+    this.lastT = -1;
 
     var self = this;
     this.poster = new Image();
-    this.poster.onload = function () { self.size(self.poster.naturalWidth, self.poster.naturalHeight); self.draw(); };
+    this.poster.onload = function () { self.size(self.poster.naturalWidth, self.poster.naturalHeight); self.draw(true); };
     this.poster.src = el.dataset.poster;
 
     var v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
-    v.addEventListener('loadeddata', function () { self.size(v.videoWidth, v.videoHeight); self.ready = true; self.draw(); });
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+    v.addEventListener('loadeddata', function () {
+      self.size(v.videoWidth, v.videoHeight); self.ready = true; self.draw(true); self.watch();
+    });
     document.body.appendChild(v);
     this.video = v;
 
@@ -108,21 +125,40 @@
     ctx.drawImage(src, c * pw + x0, r * ph, x1 - x0, ph, x0, 0, x1 - x0, ph);
   };
 
-  Compare.prototype.draw = function () {
+  // full: also redraw the input and MediaPipe canvases (new video frame); otherwise only the slider canvas
+  Compare.prototype.draw = function (full) {
     if (!this.pw) return;
     var src = this.ready ? this.video : (this.poster.complete && this.poster.naturalWidth ? this.poster : null);
     if (!src) return;
-    var a = this.inputCanvas.getContext('2d'), b = this.sliderCanvas.getContext('2d');
-    this.pane(a, src, 0, 0, 1);
-    this.pane(this.mpCanvas.getContext('2d'), src, MP_PANE, 0, 1);
-    this.pane(b, src, 1 + 2 * this.method, 0, this.split);
-    this.pane(b, src, 2 + 2 * this.method, this.split, 1);
+    if (!this.ctx) {
+      this.ctx = [this.inputCanvas, this.mpCanvas, this.sliderCanvas].map(function (c) { return c.getContext('2d'); });
+    }
+    if (full) {
+      this.pane(this.ctx[0], src, 0, 0, 1);
+      this.pane(this.ctx[1], src, MP_PANE, 0, 1);
+    }
+    this.pane(this.ctx[2], src, 1 + 2 * this.method, 0, this.split);
+    this.pane(this.ctx[2], src, 2 + 2 * this.method, this.split, 1);
+    this.needsSplit = false;
+    this.lastDraw = performance.now();
+  };
+
+  // redraw on every decoded frame while visible
+  Compare.prototype.watch = function () {
+    if (!HAS_RVFC || this.watching || !this.visible || !this.ready) return;
+    var self = this;
+    this.watching = true;
+    this.video.requestVideoFrameCallback(function () {
+      self.watching = false;
+      self.lastFrameCb = performance.now();
+      if (self.visible) { self.draw(true); self.watch(); }
+    });
   };
 
   Compare.prototype.setSplit = function (f) {
     this.split = Math.min(1, Math.max(0, f));
     this.handle.style.left = (this.split * 100) + '%';
-    this.draw();
+    this.needsSplit = true;  // drawn by the animation loop, so fast pointer events cost one redraw per frame
   };
 
   Compare.prototype.bindDrag = function () {
@@ -161,14 +197,25 @@
     });
   };
 
-  Compare.prototype.checkVisible = function () {
-    var r = this.el.getBoundingClientRect();
+  function clipBox(el) {
+    // .slider clips the slides; its .slider-container child is the moving track and must not be used here
+    return el.closest('.slider') || el.closest('.tm-carousel, .carousel');
+  }
+
+  // more than half of el's width is inside its carousel's clipping box and the window, and some of its height is on screen
+  function isVisible(el, clip) {
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
-    var box = this.carousel ? this.carousel.getBoundingClientRect() : { left: 0, right: vw };
+    var box = clip ? clip.getBoundingClientRect() : { left: 0, right: vw };
     var left = Math.max(r.left, box.left, 0), right = Math.min(r.right, box.right, vw);
     var top = Math.max(r.top, 0), bottom = Math.min(r.bottom, vh);
-    var vis = r.width > 0 && (right - left) > 0.5 * r.width && bottom > top;
+    return (right - left) > 0.5 * r.width && bottom > top;
+  }
+
+  Compare.prototype.checkVisible = function () {
+    var vis = isVisible(this.el, this.clip);
     if (vis && !this.loaded) {
       this.loaded = true;
       this.video.preload = 'auto';
@@ -177,13 +224,30 @@
     }
     if (vis !== this.visible) {
       this.visible = vis;
-      if (vis) { var p = this.video.play(); if (p && p.catch) p.catch(function () {}); }
+      if (vis) { var p = this.video.play(); if (p && p.catch) p.catch(function () {}); this.watch(); }
       else this.video.pause();
     }
   };
 
-  function loop() {
-    for (var i = 0; i < all.length; i++) if (all[i].visible && all[i].ready) all[i].draw();
+  function checkNative(n) {
+    var vis = isVisible(n.video, n.clip);
+    if (vis === n.visible) return;
+    n.visible = vis;
+    if (vis) { var p = n.video.play(); if (p && p.catch) p.catch(function () {}); }
+    else n.video.pause();
+  }
+
+  function loop(now) {
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i];
+      if (!c.visible) continue;
+      if (c.ready && !(HAS_RVFC && now - c.lastFrameCb < 500)) {
+        // no frame callbacks (unsupported, or not firing): redraw at most 30 times a second, only if time moved
+        var t = c.video.currentTime;
+        if (t !== c.lastT && now - c.lastDraw >= 33) { c.lastT = t; c.draw(true); continue; }
+      }
+      if (c.needsSplit) c.draw(false);
+    }
     requestAnimationFrame(loop);
   }
 
@@ -199,7 +263,7 @@
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
         all.forEach(function (c) {
-          if (target && target.contains(c.el)) { c.method = m; c.draw(); }
+          if (target && target.contains(c.el)) { c.method = m; c.needsSplit = true; }
         });
       });
     });
@@ -211,15 +275,20 @@
     document.head.appendChild(st);
     Array.prototype.forEach.call(document.querySelectorAll('.vc'), function (el) { all.push(new Compare(el)); });
     Array.prototype.forEach.call(document.querySelectorAll('.vc-methods'), bindMethods);
-    var check = function () { all.forEach(function (c) { c.checkVisible(); }); };
+    Array.prototype.forEach.call(document.querySelectorAll('video[autoplay]'), function (v) {
+      natives.push({ video: v, clip: clipBox(v), visible: null });  // null: the first check always plays or pauses
+    });
+    var check = function () { all.forEach(function (c) { c.checkVisible(); }); natives.forEach(checkNative); };
     check();
     // slides move with CSS transitions, so poll rather than rely on scroll events alone
     setInterval(check, 300);
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) all.forEach(function (c) { c.video.pause(); c.visible = false; });
-      else check();
+      if (document.hidden) {
+        all.forEach(function (c) { c.video.pause(); c.visible = false; });
+        natives.forEach(function (n) { n.video.pause(); n.visible = false; });
+      } else check();
     });
     requestAnimationFrame(loop);
   }
