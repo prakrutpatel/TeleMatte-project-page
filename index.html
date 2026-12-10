@@ -38,6 +38,7 @@
   <script src="static/js/bulma-carousel.min.js"></script>
   <script src="static/js/index.js"></script>
   <script src="static/js/video-compare.js"></script>
+  <script src="static/js/teaser-compare.js"></script>
 
   <style>
     p { font-size: 18px; }
@@ -155,6 +156,13 @@
     @media screen and (max-width: 768px) {
       .vc { grid-template-columns: 1fr; }
     }
+    /* Teaser: 2 x 2 grid, input and MediaPipe on the left, sliders on the right (static/js/teaser-compare.js) */
+    .tz { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .tz .vc-pane canvas { width: 100%; height: auto; display: block; }
+    .vc-tag-method { top: 0.4rem; bottom: auto; background: rgba(255,255,255,.92); color: #123d6e; font-weight: 700; }
+    @media screen and (max-width: 480px) {
+      .tz { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -237,11 +245,24 @@
   <div class="container is-max-desktop">
     <div class="hero-body">
       <figure class="paper-figure">
-        <img src="static/images/teaser.png"
-             alt="Three frames of a person on a video call, leaning out of frame, drinking from a glass, and holding a mug, with the foreground composited onto green by MediaPipe and by RVM and VideoMaMa with SAM3-UNet before and after finetuning on TeleMatte. MediaPipe and pretrained RVM cut off the arm and the held objects; pretrained VideoMaMa keeps chairs and tables from the background. After finetuning, both keep the person and the held objects and remove the background.">
+        <div class="tz" data-video="static/videos/teaser/teaser.mp4" data-poster="static/videos/teaser/teaser_poster.jpg"
+             data-cols="3" data-rows="2" role="group"
+             aria-label="A person on a video call sits down, puts on glasses, takes a call, drinks from a glass and a mug. Left: the input frame and MediaPipe. Right: RVM and VideoMaMa with SAM3-UNet, before and after finetuning on TeleMatte, with a slider between them.">
+        <div class="vc-pane"><canvas data-pane="0" width="640" height="360"></canvas><span class="vc-tag">Input</span></div>
+        <div class="vc-pane vc-split" data-pre="2" data-ft="3"><canvas width="640" height="360"></canvas>
+          <div class="vc-handle"><span class="vc-knob"></span></div>
+          <span class="vc-tag vc-tag-method">RVM</span>
+          <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        <div class="vc-pane"><canvas data-pane="1" width="640" height="360"></canvas><span class="vc-tag">MediaPipe (Google)</span></div>
+        <div class="vc-pane vc-split" data-pre="4" data-ft="5"><canvas width="640" height="360"></canvas>
+          <div class="vc-handle"><span class="vc-knob"></span></div>
+          <span class="vc-tag vc-tag-method">VideoMaMa + SAM3-UNet</span>
+          <span class="vc-tag vc-tag-left">Pretrained</span><span class="vc-tag vc-tag-right">+ TeleMatte</span></div>
+        </div>
         <figcaption>
           MediaPipe, which powers background effects in Google Meet, and pretrained RVM cut off held objects and parts of the body,
           while pretrained VideoMaMa with SAM3-UNet includes additional background objects. Finetuning on TeleMatte fixes these errors.
+          Drag the sliders to compare each method before (Pretrained) and after (+&nbsp;TeleMatte) finetuning.
         </figcaption>
       </figure>
     </div>
@@ -268,27 +289,6 @@
 <section class="section">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered section-title">The TeleMatte Pipeline</h2>
-
-    <figure class="paper-figure">
-      <img src="static/images/pipeline.png"
-           alt="Diagram of the closed-loop TeleMatte pipeline: the current attribute distribution feeds prompt synthesis by a VLM; LTX-2 generates videos at 1920 by 1088; SAM 3 produces segmentation masks and VideoMaMa turns them into alpha mattes; a quality judge, VLM or human, scores each video and matte; accepted videos are added to TeleMatte, which updates the attribute distribution.">
-      <figcaption>
-        A VLM writes prompts from the current attribute distribution, and LTX-2 generates videos from them.
-        SAM&nbsp;3 segments the subject and objects named in each video's attributes, and VideoMaMa turns the masks into alpha mattes.
-        A quality judge (VLM or human) accepts or rejects each video and its matte, and accepted videos are added to TeleMatte,
-        whose updated attribute distribution steers the next round.
-      </figcaption>
-    </figure>
-
-    <div class="content section-lead" style="margin-top: 2.5rem;">
-      <h3 class="title is-4 has-text-centered">From prompt to alpha matte</h3>
-      <p>
-        TeleMatte contains 950 generated clips at 1920&times;1088, each five seconds long at 24&nbsp;fps, with per-frame alpha mattes.
-        Each video below shows the generated frame, the SAM&nbsp;3 mask for each text prompt, the composite mask,
-        the VideoMaMa alpha matte, and the foreground composited onto green.
-      </p>
-    </div>
-
     <div class="carousel tm-carousel" id="dataset-carousel">
       <div class="item">
         <video poster="static/videos/web_videos_loop/pipeline_S1_cup_poster.jpg" preload="metadata" autoplay muted loop playsinline width="100%">
@@ -306,6 +306,18 @@
         </video>
       </div>
     </div>
+
+    <div class="content section-lead" style="margin-top: 2.5rem;">
+      <h3 class="title is-4 has-text-centered">From prompt to alpha matte</h3>
+      <p>
+        A VLM writes prompts from the current attribute distribution, and LTX-2 generates videos from them.
+        SAM&nbsp;3 segments the subject and objects named in each video's attributes, and VideoMaMa turns the masks into alpha mattes.
+        A quality judge (VLM or human) accepts or rejects each video and its matte, and accepted videos are added to TeleMatte,
+        whose updated attribute distribution steers the next round.
+      </p>
+    </div>
+
+    
   </div>
 </section>
 
